@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Team Schedule Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --surface3: #232840;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.14);
+    --text: #f0f2f8;
+    --text-muted: #6b7498;
+    --text-dim: #3d4460;
+    --accent: #5b6ef5;
+    --accent-light: #7b8fff;
+    --accent-dim: rgba(91,110,245,0.15);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --red: #f56060;
+    --red-dim: rgba(245,96,96,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .nav { flex: 1; padding: 12px 10px; }
+  .nav-section { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-dim); text-transform: uppercase; padding: 0 8px; margin: 12px 0 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    user-select: none;
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-dim); color: var(--accent-light); font-weight: 500; }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+  .nav-item .lock-badge {
+    margin-left: auto;
+    font-size: 10px;
+    background: var(--amber-dim);
+    color: var(--amber);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .main { flex: 1; padding: 28px 32px; overflow-y: auto; min-width: 0; }
+  /* ── HEADER ── */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+  .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+  /* ── VIEWS ── */
+  .view { display: none; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  /* ── GRID ── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  /* ── FORM ── */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { font-size: 11px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 5px; letter-spacing: 0.04em; text-transform: uppercase; }
+  input[type="text"], input[type="time"], input[type="date"], input[type="password"], select {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    border-radius: var(--radius); cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface3); border-color: var(--border-hover); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-xs { padding: 4px 9px; font-size: 11px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* ── METRICS ── */
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .metric-val { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; }
+  .metric-lbl { font-size: 11px; color: var(--text-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+  /* ── DAY GRID ── */
+  .week-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .week-controls .week-label { flex: 1; text-align: center; font-size: 13px; font-weight: 500; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+  .day-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+  .day-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 70px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .day-cell:hover { border-color: var(--border-hover); background: var(--surface3); }
+  .day-cell.selected { border-color: var(--accent); background: var(--accent-dim); }
+  .day-cell.has-entry { border-color: rgba(91,110,245,0.3); }
+  .day-cell .dc-name { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+  .day-cell .dc-num { font-size: 16px; font-weight: 600; }
+  .day-cell .dc-tag { font-size: 9px; padding: 2px 6px; border-radius: 5px; font-weight: 500; }
+  .tag-working { background: var(--accent-dim); color: var(--accent-light); }
+  .tag-remote { background: var(--green-dim); color: var(--green); }
+  .tag-travel { background: var(--amber-dim); color: var(--amber); }
+  .tag-off { background: rgba(255,255,255,0.04); color: var(--text-dim); }
+  /* ── DAY EDIT ── */
+  .day-edit-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .day-edit-panel h4 { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+
+  /* ── VIEW TOGGLE ── */
+  .view-toggle { display: flex; gap: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .toggle-btn { padding: 6px 14px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--text-muted); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .toggle-btn:hover:not(.active) { color: var(--text); background: var(--surface3); }
+
+  /* ── DRAG GRID ── */
+  .drag-grid-wrap { overflow-x: auto; margin-top: 4px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .drag-grid {
+    display: grid;
+    grid-template-columns: 52px repeat(7, 1fr);
+    min-width: 640px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dg-corner { background: var(--surface2); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); position: sticky; left: 0; z-index: 3; }
+  .dg-day-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    position: sticky; top: 0; z-index: 2;
+  }
+  .dg-day-header span { display: block; font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: 0; margin-top: 1px; }
+  .dg-time-label {
+    background: var(--surface2);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    padding: 0 6px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-dim);
+    display: flex; align-items: flex-start; justify-content: flex-end;
+    padding-top: 3px;
+    height: 28px;
+    position: sticky; left: 0; z-index: 1;
+    background: var(--surface2);
+  }
+  .dg-cell {
+    height: 28px;
+    border-right: 1px solid rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    cursor: crosshair;
+    transition: background 0.05s;
+    position: relative;
+  }
+  .dg-cell:last-child { border-right: none; }
+  .dg-cell.hour-top { border-bottom-color: rgba(255,255,255,0.07); }
+  .dg-cell.blocked {
+    background: rgba(245,96,96,0.22) !important;
+    border-color: rgba(245,96,96,0.1);
+  }
+  .dg-cell.blocked.hour-top { border-bottom-color: rgba(245,96,96,0.18); }
+  .dg-cell.dragging-over { background: rgba(245,96,96,0.35) !important; }
+  .dg-cell.free-painted {
+    background: rgba(62,207,142,0.15) !important;
+  }
+  .dg-legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .dg-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .dg-legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+  .drag-hint { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .drag-hint-dot { width: 8px; height: 8px; border-radius: 2px; background: rgba(245,96,96,0.5); flex-shrink: 0; }
+  .dg-summary { margin-top: 12px; padding: 10px 14px; background: var(--surface2); border-radius: var(--radius); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted); min-height: 36px; }
+  .dg-summary strong { color: var(--text); }
+
+  /* ── MASTER HEATMAP ── */
+  .dg-cell.heat-0 { background: var(--surface3); }
+  .dg-cell.heat-best { background: rgba(62,207,142,0.38) !important; border-color: rgba(62,207,142,0.25) !important; }
+  .dg-cell.heat-best.hour-top { border-bottom-color: rgba(62,207,142,0.4) !important; }
+  /* heat-N set via inline style for smooth interpolation */
+  .dg-cell.mc-cell { cursor: default; }
+  .dg-cell.mc-cell:hover { filter: brightness(1.25); }
+
+  /* per-person strip */
+  .person-strip { display: grid; grid-template-columns: 52px repeat(7,1fr); min-width: 640px; }
+  .ps-name-cell {
+    background: var(--surface2);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 0 6px;
+    height: 22px;
+    position: sticky; left: 0; z-index: 1;
+  }
+  .ps-name-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 44px; }
+  .ps-slot {
+    height: 22px;
+    border-right: 1px solid rgba(255,255,255,0.025);
+    border-bottom: 1px solid rgba(255,255,255,0.025);
+    transition: background 0.05s;
+  }
+  .ps-slot.ps-blocked { background: rgba(245,96,96,0.28); }
+  .ps-slot.ps-working { background: rgba(91,110,245,0.22); }
+  .ps-slot.ps-off { background: rgba(255,255,255,0.02); }
+  .person-header-row { display: grid; grid-template-columns: 52px repeat(7,1fr); min-width: 640px; }
+  .ph-corner { background: var(--surface2); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); height: 32px; position: sticky; left: 0; z-index: 3; }
+  .ph-day {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+    gap: 5px;
+  }
+  .ph-day span { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0; }
+  .time-spine { display: grid; grid-template-columns: 52px repeat(7,1fr); min-width: 640px; }
+  .ts-label { background: var(--surface2); border-right: 1px solid var(--border); border-bottom: 1px solid rgba(255,255,255,0.03); height: 22px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 2px 5px 0; font-size: 9px; font-family: 'DM Mono', monospace; color: var(--text-dim); position: sticky; left: 0; z-index: 1; }
+  .ts-divider { height: 22px; border-right: 1px solid rgba(255,255,255,0.025); border-bottom: 1px solid rgba(255,255,255,0.025); background: transparent; }
+  .ts-divider.hour-line { border-bottom-color: rgba(255,255,255,0.06); }
+
+  /* best window pill */
+  .best-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(62,207,142,0.12); border: 1px solid rgba(62,207,142,0.3);
+    border-radius: 8px; padding: 4px 10px;
+    font-size: 11px; color: var(--green); font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+  .best-pill .bp-count { background: rgba(62,207,142,0.2); padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+  /* ── MASTER TABLE ── */
+  .master-scroll { overflow-x: auto; border-radius: var(--radius); }
+  .sched-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; min-width: 600px; }
+  .sched-table thead th {
+    background: var(--surface2);
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .sched-table thead th:first-child { text-align: left; border-radius: var(--radius) 0 0 0; }
+  .sched-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+  .sched-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .sched-table td:first-child { text-align: left; }
+  .member-cell { display: flex; align-items: center; gap: 8px; }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .cell-pill {
+    display: inline-flex; align-items: center;
+    padding: 3px 8px; border-radius: 6px;
+    font-size: 10px; font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+  /* ── AVAILABILITY ── */
+  .avail-day-header {
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 8px 0 6px; margin-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .avail-day-header:first-child { border-top: none; margin-top: 0; }
+  .avail-slot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    transition: border-color 0.15s;
+  }
+  .avail-slot:hover { border-color: var(--border-hover); }
+  .avail-time { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+  .avail-names { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .avail-badge {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .count-pill {
+    background: var(--green-dim); color: var(--green);
+    padding: 4px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+  }
+  .pct-label { font-size: 11px; color: var(--text-dim); font-family: 'DM Mono', monospace; }
+  /* ── AI BOX ── */
+  .ai-output {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    min-height: 160px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .ai-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ai-chip {
+    padding: 7px 14px; font-size: 12px; font-weight: 500;
+    border-radius: var(--radius); cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .ai-chip:hover { background: var(--accent-dim); border-color: rgba(91,110,245,0.4); color: var(--accent-light); }
+  .ai-input-row { display: flex; gap: 8px; }
+  .ai-input-row input { flex: 1; }
+  /* ── LEGEND ── */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 3px; }
+  /* ── LOCK SCREEN ── */
+  .lock-screen {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(13,15,20,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .lock-screen.show { display: flex; }
+  .lock-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 36px 40px;
+    width: 100%; max-width: 360px;
+    text-align: center;
+    animation: fadeIn 0.25s ease;
+  }
+  .lock-icon { font-size: 36px; margin-bottom: 16px; }
+  .lock-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 6px; }
+  .lock-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .lock-error { font-size: 12px; color: var(--red); margin-top: 8px; min-height: 16px; }
+  /* ── EMPTY STATE ── */
+  .empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; }
+  .empty-icon { font-size: 32px; margin-bottom: 10px; }
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+  /* ── LOADING ── */
+  .loading-pulse { animation: pulse 1.5s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  /* ── MEMBER CHIP ── */
+  .member-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .member-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .member-chip .remove { cursor: pointer; color: var(--text-dim); font-size: 14px; line-height: 1; transition: color 0.1s; }
+  .member-chip .remove:hover { color: var(--red); }
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface3); border: 1px solid var(--border-hover);
+    border-radius: var(--radius); padding: 10px 16px;
+    font-size: 13px; color: var(--text);
+    transform: translateY(60px); opacity: 0;
+    transition: all 0.25s ease; z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .g3 { grid-template-columns: 1fr 1fr; }
+    .g4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── INVENTORY ── */
+  .inv-search-bar {
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 16px;
+  }
+  .inv-search-bar input { flex: 1; font-size: 14px; padding: 10px 14px; }
+  .inv-filter-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
+  }
+  .box-filter-btn {
+    padding: 5px 12px; font-size: 11px; font-weight: 600;
+    border-radius: 20px; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .box-filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .box-filter-btn.active { background: var(--accent-dim); border-color: rgba(91,110,245,0.4); color: var(--accent-light); }
+  .inv-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .inv-table thead th {
+    background: var(--surface2);
+    padding: 10px 14px; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); text-align: left;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .inv-table thead th:first-child { border-radius: var(--radius) 0 0 0; }
+  .inv-table thead th:last-child { border-radius: 0 var(--radius) 0 0; }
+  .inv-table tbody tr { transition: background 0.1s; }
+  .inv-table tbody tr:hover td { background: rgba(255,255,255,0.025); }
+  .inv-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+  .inv-table td.item-name { font-weight: 500; }
+  .inv-table tr.highlighted td { background: rgba(91,110,245,0.08); }
+  .inv-table tr.highlighted td.item-name { color: var(--accent-light); }
+  .box-badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .qty-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; padding: 2px 7px; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    background: var(--surface3); color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .qty-badge.has-qty { background: var(--accent-dim); color: var(--accent-light); }
+  .inv-empty { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13px; }
+  .inv-ai-result {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 14px 16px;
+    font-size: 13px; line-height: 1.7; color: var(--text);
+    white-space: pre-wrap; margin-top: 10px; min-height: 48px;
+  }
+  .inv-match-highlight { background: rgba(91,110,245,0.25); border-radius: 3px; padding: 0 2px; }
+  .search-count { font-size: 12px; color: var(--text-muted); margin-left: 4px; white-space: nowrap; }
+  .inv-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .inv-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; font-size: 12px; color: var(--text-muted); }
+  .inv-stat strong { color: var(--text); font-size: 15px; display: block; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title" id="lock-title">Protected Area</div>
+    <div class="lock-sub" id="lock-sub">Enter the password to continue.</div>
+    <input type="password" id="lock-input" placeholder="Password" onkeydown="if(event.key==='Enter')submitLock()" style="margin-bottom:4px;" />
+    <div class="lock-error" id="lock-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="submitLock()">Unlock</button>
+    <button class="btn" style="width:100%;margin-top:8px;" onclick="closeLock()">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon">📅</div>
+        <div>
+          <div class="logo-text">ScheduleSync</div>
+          <div class="logo-sub">Team coordination</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">Schedule</div>
+      <div class="nav-item active" onclick="switchTab('input',this)">
+        <span class="nav-icon">✏️</span> My Schedule
+      </div>
+      <div class="nav-item" onclick="switchTab('drag',this)">
+        <span class="nav-icon">🟥</span> Block My Time
+      </div>
+      <div class="nav-item" onclick="switchTab('master',this)">
+        <span class="nav-icon">🗓️</span> Master Calendar
+      </div>
+
+      <div class="nav-section">Insights</div>
+      <div class="nav-item" onclick="requireAuth('availability',this)">
+        <span class="nav-icon">🟢</span> Availability
+        <span class="lock-badge">🔒</span>
+      </div>
+      <div class="nav-item" onclick="requireAuth('analysis',this)">
+        <span class="nav-icon">✨</span> Analysis
+        <span class="lock-badge">🔒</span>
+      </div>
+
+      <div class="nav-section">Resources</div>
+      <div class="nav-item" onclick="switchTab('inventory',this)">
+        <span class="nav-icon">📦</span> Inventory
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>Team members: <strong id="sb-member-count">0</strong></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- MY SCHEDULE -->
+    <div id="tab-input" class="view active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">My Schedule</div>
+          <div class="page-sub">Set your availability for the week</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="focusAddMember()">+ Add member</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Team members</div>
+        <div class="g2" style="margin-bottom:12px;">
+          <div class="form-group" style="margin:0;">
+            <label>Your name</label>
+            <select id="sel-member" onchange="loadMemberSchedule()">
+              <option value="">— select —</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Add new member</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="new-member-name" placeholder="Full name…" id="new-name-input" />
+              <button class="btn btn-primary btn-sm" onclick="addMember()" style="white-space:nowrap;">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="member-chips" id="member-chips">
+          <div style="font-size:12px;color:var(--text-dim);padding:4px 0;">No members yet — add one above.</div>
+        </div>
+      </div>
+
+      <div id="schedule-input-card" style="display:none;">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div class="card-title" style="margin:0;">Week view</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn btn-sm" onclick="prevWeek()">←</button>
+              <div class="week-label" id="week-label" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);min-width:160px;text-align:center;"></div>
+              <button class="btn btn-sm" onclick="nextWeek()">→</button>
+              <select id="month-picker" onchange="goToMonth()" style="width:auto;padding:6px 10px;font-size:12px;">
+              </select>
+            </div>
+          </div>
+          <div class="day-grid" id="day-grid"></div>
+
+          <div class="day-edit-panel" id="day-edit-panel" style="display:none;">
+            <h4>Editing: <span id="editing-day-label" style="color:var(--text);font-weight:600;"></span></h4>
+            <div class="g3">
+              <div class="form-group" style="margin:0;">
+                <label>Status</label>
+                <select id="day-status">
+                  <option value="working">Working</option>
+                  <option value="remote">Remote</option>
+                  <option value="travel">Traveling</option>
+                  <option value="off">Day off</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Start time</label>
+                <input type="time" id="day-start" value="09:00" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>End time</label>
+                <input type="time" id="day-end" value="17:00" />
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button class="btn btn-primary btn-sm" onclick="saveDay()">Save day</button>
+              <button class="btn btn-sm" onclick="clearDay()">Clear</button>
+              <button class="btn btn-sm" onclick="applyToWeek()">Apply to whole week</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAG BLOCK VIEW -->
+    <div id="tab-drag" class="view">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Block My Time</div>
+          <div class="page-sub">Drag to mark when you're <em>not</em> available — fast and simple</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" onclick="prevDragWeek()">←</button>
+          <div class="week-label" id="drag-week-label" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);min-width:160px;text-align:center;line-height:2;"></div>
+          <button class="btn btn-sm" onclick="nextDragWeek()">→</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title" style="margin-bottom:10px;">Who are you?</div>
+        <div class="g2">
+          <div class="form-group" style="margin:0;">
+            <label>Select your name</label>
+            <select id="drag-member" onchange="onDragMemberChange()">
+              <option value="">— select —</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;display:flex;flex-direction:column;justify-content:flex-end;">
+            <div style="display:flex;gap:8px;align-items:center;padding-top:18px;">
+              <button class="btn btn-sm" onclick="clearDragWeek()" style="color:var(--red);border-color:rgba(245,96,96,0.3);">Clear week</button>
+              <button class="btn btn-sm btn-primary" onclick="saveDragBlocks()">Save blocks →</button>
+              <span id="drag-save-hint" style="font-size:11px;color:var(--text-dim);"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="drag-hint">
+          <div class="drag-hint-dot"></div>
+          Click and drag across any hour cells to mark yourself as <strong style="color:var(--red);">unavailable</strong>. Right-click or drag over red cells to clear them.
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--text-muted);">Quick fill:</span>
+          <button class="btn btn-xs" onclick="quickFill('morning')">Mornings (6–12)</button>
+          <button class="btn btn-xs" onclick="quickFill('afternoon')">Afternoons (12–18)</button>
+          <button class="btn btn-xs" onclick="quickFill('evening')">Evenings (18–24)</button>
+          <button class="btn btn-xs" onclick="quickFill('weekend')">Weekends</button>
+          <button class="btn btn-xs" onclick="quickFill('workday')">Workday (9–17)</button>
+        </div>
+
+        <div class="drag-grid-wrap" id="drag-grid-container">
+          <div class="drag-grid" id="drag-grid"></div>
+        </div>
+
+        <div class="dg-legend">
+          <div class="dg-legend-item"><div class="dg-legend-swatch" style="background:rgba(245,96,96,0.3);"></div>Unavailable (blocked)</div>
+          <div class="dg-legend-item"><div class="dg-legend-swatch" style="background:var(--surface3);"></div>Available</div>
+        </div>
+
+        <div class="dg-summary" id="dg-summary">Select your name above to start blocking your unavailable times.</div>
+      </div>
+    </div>
+
+    <!-- MASTER CALENDAR -->
+    <div id="tab-master" class="view">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Master Calendar</div>
+          <div class="page-sub">Team availability heatmap — see everyone's blocked times at once</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-sm" onclick="prevMasterWeek()">←</button>
+          <div class="week-label" id="master-week-label" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);min-width:160px;text-align:center;line-height:2;"></div>
+          <button class="btn btn-sm" onclick="nextMasterWeek()">→</button>
+        </div>
+      </div>
+
+      <!-- Metrics row -->
+      <div class="g4" style="margin-bottom:16px;">
+        <div class="metric"><div class="metric-val" id="mc-members" style="color:var(--accent-light);">0</div><div class="metric-lbl">members</div></div>
+        <div class="metric"><div class="metric-val" id="mc-best-slot" style="color:var(--green);font-size:16px;">—</div><div class="metric-lbl">best slot</div></div>
+        <div class="metric"><div class="metric-val" id="mc-peak-day" style="color:var(--purple);font-size:18px;">—</div><div class="metric-lbl">most available day</div></div>
+        <div class="metric"><div class="metric-val" id="mc-fully-free" style="color:var(--amber);">0</div><div class="metric-lbl">all-free slots</div></div>
+      </div>
+
+      <!-- Heatmap -->
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <div class="card-title" style="margin:0;">Team heatmap — unavailable blocks</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);">
+              <div style="display:flex;gap:3px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:var(--surface3);border:1px solid var(--border);"></div>
+                <span>All free</span>
+              </div>
+              <div style="display:flex;gap:3px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:rgba(245,166,35,0.3);"></div>
+                <span>Some busy</span>
+              </div>
+              <div style="display:flex;gap:3px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:rgba(245,96,96,0.55);"></div>
+                <span>Most busy</span>
+              </div>
+              <div style="display:flex;gap:3px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:rgba(245,96,96,0.9);"></div>
+                <span>All busy</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:3px;align-items:center;font-size:11px;color:var(--green);">
+              <div style="width:12px;height:12px;border-radius:3px;background:rgba(62,207,142,0.45);border:1px solid rgba(62,207,142,0.6);"></div>
+              <span>Best windows</span>
+            </div>
+          </div>
+        </div>
+        <div class="drag-grid-wrap">
+          <div class="drag-grid" id="master-heatmap-grid"></div>
+        </div>
+
+        <!-- Tooltip -->
+        <div id="mc-tooltip" style="display:none;position:fixed;background:var(--surface3);border:1px solid var(--border-hover);border-radius:var(--radius);padding:8px 12px;font-size:11px;line-height:1.6;z-index:50;pointer-events:none;max-width:220px;"></div>
+
+        <!-- Best windows list -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">Top available windows this week</div>
+          <div id="mc-best-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- Per-person row view -->
+      <div class="card" style="padding:16px;">
+        <div class="card-title">Per-person schedule rows</div>
+        <div class="drag-grid-wrap">
+          <div id="master-person-grid" style="min-width:640px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div id="tab-availability" class="view">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Availability</div>
+          <div class="page-sub">Find when your team is free</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <label style="font-size:12px;color:var(--text-muted);">Min:</label>
+          <select id="min-people" onchange="renderAvailability()" style="width:auto;padding:6px 10px;font-size:12px;">
+            <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option>
+          </select>
+          <button class="btn btn-sm" onclick="prevAvWeek()">←</button>
+          <div class="week-label" id="av-week-label" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);min-width:160px;text-align:center;"></div>
+          <button class="btn btn-sm" onclick="nextAvWeek()">→</button>
+        </div>
+      </div>
+
+      <div class="g3" style="margin-bottom:16px;">
+        <div class="metric"><div class="metric-val" id="av-total-members" style="color:var(--accent-light);">0</div><div class="metric-lbl">members</div></div>
+        <div class="metric"><div class="metric-val" id="av-free-slots" style="color:var(--green);">0</div><div class="metric-lbl">open slots</div></div>
+        <div class="metric"><div class="metric-val" id="av-max-avail" style="color:var(--purple);">0</div><div class="metric-lbl">max simultaneous</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Overlapping windows</div>
+        <div id="av-slots-list"></div>
+      </div>
+    </div>
+
+    <!-- ANALYSIS -->
+    <div id="tab-analysis" class="view">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Analysis</div>
+          <div class="page-sub">AI-powered scheduling insights</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick insights</div>
+        <div class="ai-chips">
+          <div class="ai-chip" onclick="runAI('Find the best times this week when the most team members are available simultaneously.')">🗓 Best meeting times</div>
+          <div class="ai-chip" onclick="runAI('Identify coverage gaps — times when no one is working. How could the team improve coverage?')">⚠️ Coverage gaps</div>
+          <div class="ai-chip" onclick="runAI('Who has the most availability this week? Who is the busiest? Summarize workload balance across the team.')">⚖️ Workload balance</div>
+          <div class="ai-chip" onclick="runAI('Suggest the optimal day and time for a 1-hour all-hands team meeting.')">📣 All-hands planner</div>
+          <div class="ai-chip" onclick="runAI('Give a full weekly summary: who is working when, any scheduling conflicts, and top recommendations.')">📋 Full summary</div>
+        </div>
+        <div class="ai-input-row" style="margin-bottom:12px;">
+          <input type="text" id="ai-custom-q" placeholder="Ask anything about your team schedule…" onkeydown="if(event.key==='Enter')runAI(document.getElementById('ai-custom-q').value)" />
+          <button class="btn btn-primary btn-sm" onclick="runAI(document.getElementById('ai-custom-q').value)">Ask →</button>
+        </div>
+        <div class="ai-output" id="ai-output">Add team schedules, then click a prompt above — or ask your own question.</div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div id="tab-inventory" class="view">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Inventory</div>
+          <div class="page-sub">CarbonCLAIR equipment — search by item name or box</div>
+        </div>
+        <button class="btn btn-sm" onclick="invExport()">↓ Export CSV</button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="inv-stats" id="inv-stats"></div>
+
+      <!-- Search bar -->
+      <div class="inv-search-bar">
+        <input type="text" id="inv-search-input" placeholder="Search by item name, box, or describe what you're looking for…"
+          oninput="invSearch(this.value)" onkeydown="if(event.key==='Enter')invAISearch(document.getElementById('inv-search-input').value)" />
+        <button class="btn btn-primary btn-sm" onclick="invAISearch(document.getElementById('inv-search-input').value)" style="white-space:nowrap;">AI Search ✨</button>
+        <button class="btn btn-sm" onclick="invReset()" style="white-space:nowrap;">Reset</button>
+        <span class="search-count" id="inv-search-count"></span>
+      </div>
+
+      <!-- AI result -->
+      <div id="inv-ai-area" style="display:none;">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;">AI match result</div>
+        <div class="inv-ai-result loading-pulse" id="inv-ai-output">Searching…</div>
+      </div>
+
+      <!-- Box filters -->
+      <div class="inv-filter-row" id="inv-box-filters"></div>
+
+      <!-- Table -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="overflow-x:auto;max-height:62vh;overflow-y:auto;">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th onclick="invSort('name')" style="cursor:pointer;">Item <span id="sort-name-icon">↕</span></th>
+                <th onclick="invSort('qty')" style="cursor:pointer;width:90px;">Qty <span id="sort-qty-icon">↕</span></th>
+                <th onclick="invSort('box')" style="cursor:pointer;width:160px;">Box <span id="sort-box-icon">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── DATA ──
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COLORS = [
+  { bg:'rgba(91,110,245,0.2)', text:'#7b8fff', dot:'#5b6ef5' },
+  { bg:'rgba(62,207,142,0.15)', text:'#3ecf8e', dot:'#3ecf8e' },
+  { bg:'rgba(245,166,35,0.15)', text:'#f5a623', dot:'#f5a623' },
+  { bg:'rgba(167,139,250,0.15)', text:'#a78bfa', dot:'#a78bfa' },
+  { bg:'rgba(245,96,96,0.15)', text:'#f56060', dot:'#f56060' },
+  { bg:'rgba(56,189,248,0.15)', text:'#38bdf8', dot:'#38bdf8' },
+];
+
+// !! CHANGE THIS PASSWORD !!
+const APP_PASSWORD = 'schedule2024';
+
+let members = [];
+let schedules = {};
+let currentWeekStart = getMonday(new Date());
+let masterWeekStart = getMonday(new Date());
+let avWeekStart = getMonday(new Date());
+let selectedDay = null;
+let currentMember = null;
+let unlockedTabs = new Set();
+let pendingTab = null;
+let pendingNavEl = null;
+
+// ── DATE UTILS ──
+function getMonday(d) {
+  const dt = new Date(d); const day = dt.getDay();
+  dt.setDate(dt.getDate() - day + (day === 0 ? -6 : 1));
+  dt.setHours(0,0,0,0); return dt;
+}
+function addDays(d, n) { const dt = new Date(d); dt.setDate(dt.getDate()+n); return dt; }
+function fmtDate(d) { return d.toISOString().slice(0,10); }
+function fmtWeek(d) { return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+function timeToMins(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function minsToTime(m) { return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; }
+
+// ── TOAST ──
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── LOCK ──
+function requireAuth(tab, navEl) {
+  if (unlockedTabs.has('all')) { switchTab(tab, navEl); return; }
+  pendingTab = tab; pendingNavEl = navEl;
+  const names = { availability: 'Availability', analysis: 'Analysis' };
+  document.getElementById('lock-title').textContent = names[tab] || 'Protected Area';
+  document.getElementById('lock-sub').textContent = `This section is password protected.`;
+  document.getElementById('lock-input').value = '';
+  document.getElementById('lock-error').textContent = '';
+  document.getElementById('lock-screen').classList.add('show');
+  setTimeout(() => document.getElementById('lock-input').focus(), 50);
+}
+function submitLock() {
+  const val = document.getElementById('lock-input').value;
+  if (val === APP_PASSWORD) {
+    unlockedTabs.add('all');
+    document.getElementById('lock-screen').classList.remove('show');
+    toast('✓ Unlocked');
+    if (pendingTab) { switchTab(pendingTab, pendingNavEl); pendingTab = null; pendingNavEl = null; }
+  } else {
+    document.getElementById('lock-error').textContent = 'Incorrect password. Try again.';
+    document.getElementById('lock-input').value = '';
+    document.getElementById('lock-input').focus();
+  }
+}
+function closeLock() { document.getElementById('lock-screen').classList.remove('show'); }
+
+// ── NAV ──
+function switchTab(tab, navEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (tab === 'master') renderMaster();
+  if (tab === 'availability') renderAvailability();
+  if (tab === 'drag') { renderDragGrid(); updateDragSummary(); }
+  if (tab === 'inventory') invInit();
+}
+
+// ── MEMBERS ──
+function addMember() {
+  const name = document.getElementById('new-member-name').value.trim();
+  if (!name) return;
+  if (members.find(m => m.name === name)) { toast('⚠️ Already exists'); return; }
+  const idx = members.length;
+  members.push({ name, color: COLORS[idx % COLORS.length] });
+  schedules[name] = {};
+  document.getElementById('new-member-name').value = '';
+  updateAll();
+  toast(`✓ Added ${name}`);
+}
+function removeMember(name) {
+  members = members.filter(m => m.name !== name);
+  delete schedules[name];
+  if (currentMember === name) { currentMember = null; document.getElementById('schedule-input-card').style.display = 'none'; }
+  updateAll();
+  toast(`Removed ${name}`);
+}
+function focusAddMember() { document.getElementById('new-member-name').focus(); }
+function updateAll() {
+  updateMemberSelect();
+  updateMemberChips();
+  updateDragMemberSelect();
+  document.getElementById('sb-member-count').textContent = members.length;
+}
+function updateMemberSelect() {
+  const sel = document.getElementById('sel-member');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— select member —</option>';
+  members.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.name; opt.textContent = m.name; sel.appendChild(opt);
+  });
+  if (members.find(m => m.name === cur)) sel.value = cur;
+}
+function updateMemberChips() {
+  const el = document.getElementById('member-chips');
+  if (members.length === 0) { el.innerHTML = '<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">No members yet — add one above.</div>'; return; }
+  el.innerHTML = members.map(m => `
+    <div class="member-chip">
+      <div class="avatar" style="background:${m.color.bg};color:${m.color.text};width:22px;height:22px;font-size:9px;">${initials(m.name)}</div>
+      <span style="font-size:12px;">${m.name}</span>
+      <span class="remove" onclick="removeMember('${m.name.replace(/'/g,"\\'")}')">×</span>
+    </div>
+  `).join('');
+}
+function updateDragMemberSelect() {
+  const sel = document.getElementById('drag-member');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— select member —</option>';
+  members.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.name; opt.textContent = m.name; sel.appendChild(opt);
+  });
+  if (members.find(m => m.name === cur)) { sel.value = cur; }
+}
+function initials(name) { return name.split(' ').map(p=>p[0]||'').join('').slice(0,2).toUpperCase(); }
+
+// ── SCHEDULE INPUT ──
+function loadMemberSchedule() {
+  const name = document.getElementById('sel-member').value;
+  currentMember = name || null;
+  document.getElementById('schedule-input-card').style.display = name ? '' : 'none';
+  selectedDay = null;
+  document.getElementById('day-edit-panel').style.display = 'none';
+  if (name) { document.getElementById('week-label').textContent = fmtWeek(currentWeekStart); renderDayGrid(); }
+}
+function initMonthPicker() {
+  const el = document.getElementById('month-picker');
+  const now = new Date();
+  for (let m = -1; m <= 5; m++) {
+    const d = new Date(now.getFullYear(), now.getMonth()+m, 1);
+    const opt = document.createElement('option');
+    opt.value = `${d.getFullYear()}-${d.getMonth()}`;
+    opt.textContent = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    if (m === 0) opt.selected = true;
+    el.appendChild(opt);
+  }
+}
+function goToMonth() {
+  const [y,m] = document.getElementById('month-picker').value.split('-').map(Number);
+  currentWeekStart = getMonday(new Date(y, m, 1));
+  renderDayGrid();
+}
+function renderDayGrid() {
+  document.getElementById('week-label').textContent = fmtWeek(currentWeekStart);
+  const grid = document.getElementById('day-grid');
+  grid.innerHTML = '';
+  if (!currentMember) return;
+  DAYS.forEach((day, i) => {
+    const dt = addDays(currentWeekStart, i);
+    const key = fmtDate(dt);
+    const entry = schedules[currentMember]?.[key];
+    const isSelected = selectedDay === key;
+    const cell = document.createElement('div');
+    cell.className = 'day-cell' + (isSelected ? ' selected' : '') + (entry ? ' has-entry' : '');
+    cell.onclick = () => selectDay(key, day, dt);
+    let tagHtml = '';
+    if (entry) {
+      const cls = `tag-${entry.status}`;
+      const label = entry.status === 'off' ? 'Off' : entry.status === 'travel' ? 'Travel' : `${entry.start}`;
+      tagHtml = `<div class="dc-tag ${cls}">${label}</div>`;
+    }
+    cell.innerHTML = `<div class="dc-name">${day}</div><div class="dc-num">${dt.getDate()}</div>${tagHtml}`;
+    grid.appendChild(cell);
+  });
+}
+function selectDay(key, dayName, dt) {
+  selectedDay = key;
+  document.getElementById('editing-day-label').textContent = `${dayName}, ${MONTHS[dt.getMonth()]} ${dt.getDate()}`;
+  const entry = schedules[currentMember]?.[key];
+  document.getElementById('day-status').value = entry?.status || 'working';
+  document.getElementById('day-start').value = entry?.start || '09:00';
+  document.getElementById('day-end').value = entry?.end || '17:00';
+  document.getElementById('day-edit-panel').style.display = '';
+  renderDayGrid();
+}
+function saveDay() {
+  if (!currentMember || !selectedDay) return;
+  if (!schedules[currentMember]) schedules[currentMember] = {};
+  schedules[currentMember][selectedDay] = {
+    status: document.getElementById('day-status').value,
+    start: document.getElementById('day-start').value,
+    end: document.getElementById('day-end').value
+  };
+  renderDayGrid(); toast('✓ Saved');
+}
+function clearDay() {
+  if (!currentMember || !selectedDay) return;
+  delete schedules[currentMember]?.[selectedDay];
+  renderDayGrid(); toast('Cleared');
+}
+function applyToWeek() {
+  if (!currentMember) return;
+  const status = document.getElementById('day-status').value;
+  const start = document.getElementById('day-start').value;
+  const end = document.getElementById('day-end').value;
+  if (!schedules[currentMember]) schedules[currentMember] = {};
+  DAYS.forEach((_,i) => {
+    const dt = addDays(currentWeekStart, i);
+    schedules[currentMember][fmtDate(dt)] = { status, start, end };
+  });
+  renderDayGrid(); toast('✓ Applied to full week');
+}
+function prevWeek() { currentWeekStart = addDays(currentWeekStart, -7); renderDayGrid(); }
+function nextWeek() { currentWeekStart = addDays(currentWeekStart, 7); renderDayGrid(); }
+
+// ── MASTER HEATMAP ──
+function getMemberBlockedForSlot(memberName, dateKey, slot) {
+  // Check blockedSlots (drag grid) first, then derive from schedules
+  if (blockedSlots[memberName]?.[dateKey]?.has(slot)) return true;
+  const entry = schedules[memberName]?.[dateKey];
+  if (!entry) return false; // no data = assume available (unknown)
+  if (entry.status === 'off' || entry.status === 'travel') return true;
+  const slotStartMins = (DRAG_START_HOUR * 60) + slot * (60 / SLOTS_PER_HOUR);
+  const slotEndMins = slotStartMins + (60 / SLOTS_PER_HOUR);
+  const workStart = timeToMins(entry.start);
+  const workEnd = timeToMins(entry.end);
+  // Blocked if outside working hours
+  return slotStartMins < workStart || slotEndMins > workEnd;
+}
+
+function getMemberHasAnyData(memberName, dateKey) {
+  return !!(schedules[memberName]?.[dateKey] || blockedSlots[memberName]?.[dateKey]?.size);
+}
+
+function computeSlotScores(weekStart) {
+  // Returns array[7 days][TOTAL_SLOTS] = { blockedCount, totalWithData, freeCount }
+  const result = [];
+  for (let di = 0; di < 7; di++) {
+    const dt = addDays(weekStart, di);
+    const dateKey = fmtDate(dt);
+    const daySlots = [];
+    for (let s = 0; s < TOTAL_SLOTS; s++) {
+      let blockedCount = 0, totalWithData = 0;
+      members.forEach(m => {
+        if (getMemberHasAnyData(m.name, dateKey)) {
+          totalWithData++;
+          if (getMemberBlockedForSlot(m.name, dateKey, s)) blockedCount++;
+        }
+      });
+      daySlots.push({ blockedCount, totalWithData, freeCount: totalWithData - blockedCount });
+    }
+    result.push(daySlots);
+  }
+  return result;
+}
+
+function findBestWindows(weekStart, scores, minDuration = 2) {
+  // Find contiguous windows of >= minDuration slots where freeCount is maximized
+  const windows = [];
+  for (let di = 0; di < 7; di++) {
+    const dt = addDays(weekStart, di);
+    const dayScores = scores[di];
+    let ws = 0;
+    while (ws < TOTAL_SLOTS) {
+      const maxFree = Math.max(...dayScores.slice(ws).map(s => s.freeCount));
+      if (maxFree === 0) { ws++; continue; }
+      // Find runs where freeCount == maxFree or close
+      let runStart = -1, runLen = 0;
+      for (let s = ws; s < TOTAL_SLOTS; s++) {
+        const score = dayScores[s];
+        if (score.freeCount >= maxFree) {
+          if (runStart === -1) runStart = s;
+          runLen++;
+        } else {
+          if (runLen >= minDuration) {
+            windows.push({ di, dateKey: fmtDate(dt), day: DAYS[di], start: runStart, end: runStart + runLen - 1, freeCount: maxFree, totalWithData: dayScores[runStart].totalWithData });
+          }
+          runStart = -1; runLen = 0;
+        }
+      }
+      if (runLen >= minDuration && runStart !== -1) {
+        windows.push({ di, dateKey: fmtDate(dt), day: DAYS[di], start: runStart, end: runStart + runLen - 1, freeCount: maxFree, totalWithData: dayScores[runStart].totalWithData });
+      }
+      break;
+    }
+  }
+  // Sort by freeCount desc, then duration desc
+  windows.sort((a,b) => b.freeCount - a.freeCount || (b.end - b.start) - (a.end - a.start));
+  return windows.slice(0, 8);
+}
+
+function renderMaster() {
+  document.getElementById('master-week-label').textContent = fmtWeek(masterWeekStart);
+  document.getElementById('mc-members').textContent = members.length;
+
+  if (!members.length) {
+    document.getElementById('master-heatmap-grid').innerHTML = '<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--text-muted);font-size:13px;">Add team members to see the heatmap.</div>';
+    document.getElementById('master-person-grid').innerHTML = '';
+    ['mc-best-slot','mc-peak-day'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('mc-fully-free').textContent = '0';
+    document.getElementById('mc-best-list').innerHTML = '';
+    return;
+  }
+
+  const scores = computeSlotScores(masterWeekStart);
+  const bestWindows = findBestWindows(masterWeekStart, scores, 2);
+
+  // Build set of "best" cells
+  const bestCells = new Set();
+  if (bestWindows.length) {
+    const topFree = bestWindows[0].freeCount;
+    bestWindows.filter(w => w.freeCount === topFree).forEach(w => {
+      for (let s = w.start; s <= w.end; s++) bestCells.add(`${w.di}:${s}`);
+    });
+  }
+
+  // Metrics
+  let allFreeCount = 0;
+  let peakDayIdx = 0, peakDayScore = -1;
+  scores.forEach((day, di) => {
+    const dayFree = day.reduce((sum, s) => sum + s.freeCount, 0);
+    if (dayFree > peakDayScore) { peakDayScore = dayFree; peakDayIdx = di; }
+    day.forEach(s => { if (s.totalWithData > 0 && s.blockedCount === 0 && s.freeCount > 0) allFreeCount++; });
+  });
+  document.getElementById('mc-peak-day').textContent = DAYS[peakDayIdx];
+  document.getElementById('mc-fully-free').textContent = allFreeCount;
+  if (bestWindows.length) {
+    const bw = bestWindows[0];
+    document.getElementById('mc-best-slot').textContent = `${bw.day} ${slotToTime(bw.start)}`;
+  } else {
+    document.getElementById('mc-best-slot').textContent = '—';
+  }
+
+  // ── HEATMAP GRID ──
+  const heatGrid = document.getElementById('master-heatmap-grid');
+  heatGrid.innerHTML = '';
+
+  // Corner
+  const corner = document.createElement('div');
+  corner.className = 'dg-corner';
+  heatGrid.appendChild(corner);
+
+  // Day headers
+  DAYS.forEach((day, di) => {
+    const dt = addDays(masterWeekStart, di);
+    const el = document.createElement('div');
+    el.className = 'dg-day-header';
+    el.innerHTML = `${day}<span>${dt.getDate()}</span>`;
+    heatGrid.appendChild(el);
+  });
+
+  // Rows
+  const tooltip = document.getElementById('mc-tooltip');
+  for (let s = 0; s < TOTAL_SLOTS; s++) {
+    const isHourTop = s % SLOTS_PER_HOUR === 0;
+    const lbl = document.createElement('div');
+    lbl.className = 'dg-time-label';
+    lbl.textContent = isHourTop ? slotToTime(s) : '';
+    heatGrid.appendChild(lbl);
+
+    DAYS.forEach((_, di) => {
+      const cell = document.createElement('div');
+      cell.className = 'dg-cell mc-cell' + (isHourTop ? ' hour-top' : '');
+      const slotData = scores[di][s];
+      const isBest = bestCells.has(`${di}:${s}`);
+
+      if (isBest) {
+        cell.classList.add('heat-best');
+      } else if (slotData.totalWithData === 0) {
+        cell.style.background = 'var(--surface2)';
+      } else {
+        const ratio = slotData.blockedCount / slotData.totalWithData;
+        if (ratio === 0) {
+          cell.style.background = 'var(--surface3)';
+        } else if (ratio <= 0.33) {
+          cell.style.background = `rgba(245,166,35,${0.15 + ratio * 0.5})`;
+        } else if (ratio <= 0.66) {
+          cell.style.background = `rgba(245,96,96,${0.2 + ratio * 0.35})`;
+        } else {
+          cell.style.background = `rgba(245,96,96,${0.45 + ratio * 0.45})`;
+        }
+      }
+
+      // Tooltip
+      cell.addEventListener('mouseenter', e => {
+        if (slotData.totalWithData === 0) { tooltip.style.display='none'; return; }
+        const dt = addDays(masterWeekStart, di);
+        const timeStr = `${slotToTime(s)}–${slotToTime(s+1)}`;
+        const busyNames = members.filter(m => getMemberHasAnyData(m.name, fmtDate(dt)) && getMemberBlockedForSlot(m.name, fmtDate(dt), s)).map(m => m.name);
+        const freeNames = members.filter(m => getMemberHasAnyData(m.name, fmtDate(dt)) && !getMemberBlockedForSlot(m.name, fmtDate(dt), s)).map(m => m.name);
+        let html = `<div style="font-weight:600;margin-bottom:4px;color:var(--text);">${DAYS[di]} ${timeStr}</div>`;
+        if (freeNames.length) html += `<div style="color:var(--green);">✓ Free: ${freeNames.join(', ')}</div>`;
+        if (busyNames.length) html += `<div style="color:var(--red);">✗ Busy: ${busyNames.join(', ')}</div>`;
+        if (isBest) html += `<div style="color:var(--green);margin-top:3px;font-weight:600;">★ Best window</div>`;
+        tooltip.innerHTML = html;
+        tooltip.style.display = 'block';
+        positionTooltip(e, tooltip);
+      });
+      cell.addEventListener('mousemove', e => positionTooltip(e, tooltip));
+      cell.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+
+      heatGrid.appendChild(cell);
+    });
+  }
+
+  // ── BEST WINDOWS PILLS ──
+  const bestList = document.getElementById('mc-best-list');
+  if (!bestWindows.length) {
+    bestList.innerHTML = '<span style="font-size:12px;color:var(--text-dim);">No data yet — add member schedules.</span>';
+  } else {
+    bestList.innerHTML = bestWindows.slice(0, 6).map(w => {
+      const pct = w.totalWithData > 0 ? Math.round(w.freeCount / w.totalWithData * 100) : 0;
+      const dur = ((w.end - w.start + 1) / SLOTS_PER_HOUR).toFixed(1);
+      return `<div class="best-pill">${w.day} ${slotToTime(w.start)}–${slotToTime(w.end+1)} <span class="bp-count">${w.freeCount} free · ${pct}% · ${dur}h</span></div>`;
+    }).join('');
+  }
+
+  // ── PER-PERSON STRIP GRID ──
+  renderPersonStrips();
+}
+
+function positionTooltip(e, tooltip) {
+  let x = e.clientX + 14, y = e.clientY + 14;
+  const rect = tooltip.getBoundingClientRect();
+  if (x + 230 > window.innerWidth) x = e.clientX - 230;
+  if (y + rect.height > window.innerHeight) y = e.clientY - rect.height - 8;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+
+function renderPersonStrips() {
+  const container = document.getElementById('master-person-grid');
+  container.innerHTML = '';
+  if (!members.length) { container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;">No members yet.</div>'; return; }
+
+  // Header row (days)
+  const headerRow = document.createElement('div');
+  headerRow.className = 'person-header-row';
+  const phCorner = document.createElement('div'); phCorner.className = 'ph-corner'; headerRow.appendChild(phCorner);
+  DAYS.forEach((d, di) => {
+    const dt = addDays(masterWeekStart, di);
+    const el = document.createElement('div'); el.className = 'ph-day';
+    el.innerHTML = `${d}<span>${dt.getDate()}</span>`; headerRow.appendChild(el);
+  });
+  container.appendChild(headerRow);
+
+  // For each time slot row, interleave time labels + person cells
+  for (let s = 0; s < TOTAL_SLOTS; s++) {
+    const isHourTop = s % SLOTS_PER_HOUR === 0;
+
+    // Time spine row with per-person data embedded
+    members.forEach((m, mi) => {
+      const strip = document.createElement('div');
+      strip.className = 'person-strip';
+
+      // Name label (only show on first slot of hour)
+      const nameCell = document.createElement('div');
+      nameCell.className = 'ps-name-cell';
+      if (s === 0 || (isHourTop && mi === 0)) {
+        // show name each person each hour-top
+      }
+      if (isHourTop) {
+        if (mi === 0) {
+          nameCell.style.borderTop = '1px solid rgba(255,255,255,0.06)';
+        }
+      }
+      const nameLabel = document.createElement('div');
+      nameLabel.className = 'ps-name-label';
+      nameLabel.title = m.name;
+      // Only show name at very first slot of each hour per person
+      if (isHourTop) {
+        nameLabel.textContent = m.name.split(' ')[0];
+        nameLabel.style.color = m.color.text;
+      }
+      nameCell.appendChild(nameLabel);
+      strip.appendChild(nameCell);
+
+      // Day cells
+      DAYS.forEach((_, di) => {
+        const dt = addDays(masterWeekStart, di);
+        const dateKey = fmtDate(dt);
+        const slotEl = document.createElement('div');
+        slotEl.className = 'ps-slot';
+        if (isHourTop) slotEl.style.borderTop = '1px solid rgba(255,255,255,0.06)';
+
+        if (getMemberHasAnyData(m.name, dateKey)) {
+          if (getMemberBlockedForSlot(m.name, dateKey, s)) {
+            slotEl.classList.add('ps-blocked');
+            slotEl.style.background = `${m.color.bg.replace('0.2','0.25').replace('0.15','0.2')}`;
+            slotEl.style.opacity = '0.85';
+          } else {
+            slotEl.classList.add('ps-working');
+            slotEl.style.background = m.color.bg;
+          }
+        } else {
+          slotEl.classList.add('ps-off');
+        }
+        strip.appendChild(slotEl);
+      });
+      container.appendChild(strip);
+    });
+
+    // Hour divider label row
+    if (isHourTop) {
+      const divRow = document.createElement('div');
+      divRow.className = 'time-spine';
+      const tsLbl = document.createElement('div'); tsLbl.className = 'ts-label';
+      tsLbl.textContent = slotToTime(s);
+      divRow.appendChild(tsLbl);
+      for (let d = 0; d < 7; d++) {
+        const td = document.createElement('div'); td.className = 'ts-divider hour-line'; divRow.appendChild(td);
+      }
+      container.insertBefore(divRow, container.children[container.children.length - members.length]);
+    }
+  }
+}
+
+function prevMasterWeek() { masterWeekStart = addDays(masterWeekStart, -7); renderMaster(); }
+function nextMasterWeek() { masterWeekStart = addDays(masterWeekStart, 7); renderMaster(); }
+
+// ── AVAILABILITY ALGORITHM ──
+function findFreeSlots(weekStart, minPeople) {
+  const slots = [];
+  DAYS.forEach((_,i) => {
+    const dt = addDays(weekStart, i);
+    const key = fmtDate(dt);
+    const avail = [];
+    members.forEach(m => {
+      const e = schedules[m.name]?.[key];
+      if (e && (e.status === 'working' || e.status === 'remote')) {
+        avail.push({ name: m.name, start: timeToMins(e.start), end: timeToMins(e.end) });
+      }
+    });
+    if (avail.length < minPeople) return;
+    const times = new Set();
+    avail.forEach(a => { times.add(a.start); times.add(a.end); });
+    const sorted = [...times].sort((a,b)=>a-b);
+    for (let t = 0; t < sorted.length-1; t++) {
+      const s = sorted[t], e = sorted[t+1], mid = (s+e)/2;
+      const present = avail.filter(a => a.start <= mid && a.end >= mid);
+      if (present.length >= minPeople) {
+        slots.push({ dayIdx: i, day: DAYS[i], dateNum: dt.getDate(), month: MONTHS[dt.getMonth()], start: s, end: e, members: present.map(p=>p.name), count: present.length });
+      }
+    }
+  });
+  return slots;
+}
+function mergeSlots(slots) {
+  if (!slots.length) return [];
+  slots.sort((a,b) => a.start-b.start || b.count-a.count);
+  const merged = []; let cur = {...slots[0]};
+  for (let i = 1; i < slots.length; i++) {
+    const s = slots[i];
+    if (s.start <= cur.end && s.members.join(',') === cur.members.join(',')) cur.end = Math.max(cur.end, s.end);
+    else { merged.push(cur); cur = {...s}; }
+  }
+  merged.push(cur); return merged;
+}
+function renderAvailability() {
+  document.getElementById('av-week-label').textContent = fmtWeek(avWeekStart);
+  document.getElementById('av-total-members').textContent = members.length;
+  const minP = parseInt(document.getElementById('min-people').value);
+  const slots = findFreeSlots(avWeekStart, minP);
+  document.getElementById('av-free-slots').textContent = slots.length;
+  document.getElementById('av-max-avail').textContent = slots.length ? Math.max(...slots.map(s=>s.count)) : 0;
+  const list = document.getElementById('av-slots-list');
+  if (!members.length) { list.innerHTML = '<div class="empty"><div class="empty-icon">👥</div>Add members and schedules first.</div>'; return; }
+  if (!slots.length) { list.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div>No slots with ${minP}+ people. Lower the minimum or check schedules.</div>`; return; }
+  const grouped = {};
+  slots.forEach(s => { const k=`${s.day}|${s.month}|${s.dateNum}`; if(!grouped[k])grouped[k]=[];  grouped[k].push(s); });
+  let html = '';
+  Object.entries(grouped).forEach(([dk, daySlots]) => {
+    const [day, mon, num] = dk.split('|');
+    html += `<div class="avail-day-header">${day}, ${mon} ${num}</div>`;
+    mergeSlots(daySlots).forEach(slot => {
+      const pct = members.length ? Math.round(slot.count/members.length*100) : 0;
+      html += `<div class="avail-slot">
+        <div>
+          <div class="avail-time">${minsToTime(slot.start)} – ${minsToTime(slot.end)}</div>
+          <div class="avail-names">${slot.members.join(' · ')}</div>
+        </div>
+        <div class="avail-badge">
+          <span class="count-pill">${slot.count} people</span>
+          <span class="pct-label">${pct}%</span>
+        </div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html;
+}
+function prevAvWeek() { avWeekStart = addDays(avWeekStart, -7); renderAvailability(); }
+function nextAvWeek() { avWeekStart = addDays(avWeekStart, 7); renderAvailability(); }
+
+// ── AI ──
+function buildContext() {
+  const weekStart = avWeekStart;
+  let ctx = `Team members (${members.length}): ${members.map(m=>m.name).join(', ') || 'none'}\nWeek: ${fmtWeek(weekStart)}\n\n`;
+
+  // Per-member schedule detail
+  members.forEach(m => {
+    ctx += `${m.name}:\n`;
+    let any = false;
+    for (let di = 0; di < 7; di++) {
+      const dt = addDays(weekStart, di), key = fmtDate(dt);
+      const e = schedules[m.name]?.[key];
+      const draggedBlocks = blockedSlots[m.name]?.[key];
+      if (e || (draggedBlocks && draggedBlocks.size > 0)) {
+        any = true;
+        let line = `  ${DAYS[di]} ${MONTHS[dt.getMonth()]} ${dt.getDate()}: `;
+        if (e) line += `${e.status}${e.status !== 'off' ? ` ${e.start}–${e.end}` : ''}`;
+        if (draggedBlocks && draggedBlocks.size > 0) {
+          const hrs = (draggedBlocks.size / SLOTS_PER_HOUR).toFixed(1);
+          line += ` [${hrs}h manually blocked via drag]`;
+        }
+        ctx += line + '\n';
+      }
+    }
+    if (!any) ctx += '  No schedule data this week\n';
+  });
+
+  // Algorithm output: scored windows
+  const scores = computeSlotScores(weekStart);
+  const bestWindows = findBestWindows(weekStart, scores, 2);
+
+  ctx += '\n── AVAILABILITY ALGORITHM RESULTS ──\n';
+  ctx += `Slot size: 30 minutes. Hours analyzed: ${slotToTime(0)} to ${slotToTime(TOTAL_SLOTS)}.\n\n`;
+
+  // Day summaries
+  ctx += 'Available people per time block (by day):\n';
+  for (let di = 0; di < 7; di++) {
+    const dt = addDays(weekStart, di);
+    const dayLabel = `${DAYS[di]} ${MONTHS[dt.getMonth()]} ${dt.getDate()}`;
+    const dayScores = scores[di];
+    // Find peak free windows
+    const maxFree = Math.max(...dayScores.map(s => s.freeCount));
+    if (maxFree === 0) { ctx += `  ${dayLabel}: no members with data\n`; continue; }
+    // Summarize contiguous windows at max
+    let wins = [];
+    let runStart = -1, runFree = 0;
+    dayScores.forEach((s, si) => {
+      if (s.freeCount === maxFree) {
+        if (runStart === -1) { runStart = si; runFree = s.freeCount; }
+      } else {
+        if (runStart !== -1) {
+          wins.push(`${slotToTime(runStart)}–${slotToTime(si)} (${runFree}/${dayScores[runStart].totalWithData} free)`);
+          runStart = -1;
+        }
+      }
+    });
+    if (runStart !== -1) wins.push(`${slotToTime(runStart)}–${slotToTime(dayScores.length)} (${runFree}/${dayScores[runStart].totalWithData} free)`);
+    ctx += `  ${dayLabel}: peak free windows — ${wins.slice(0,3).join(', ')}\n`;
+  }
+
+  ctx += '\nTop recommended meeting windows (algorithm ranked):\n';
+  if (!bestWindows.length) {
+    ctx += '  None found — insufficient schedule data.\n';
+  } else {
+    bestWindows.slice(0, 6).forEach((w, i) => {
+      const pct = w.totalWithData > 0 ? Math.round(w.freeCount / w.totalWithData * 100) : 0;
+      const dur = ((w.end - w.start + 1) / SLOTS_PER_HOUR).toFixed(1);
+      const dt = addDays(weekStart, w.di);
+      const freeNames = members.filter(m => getMemberHasAnyData(m.name, w.dateKey) && !getMemberBlockedForSlot(m.name, w.dateKey, w.start)).map(m => m.name);
+      ctx += `  ${i+1}. ${w.day} ${MONTHS[dt.getMonth()]} ${dt.getDate()} ${slotToTime(w.start)}–${slotToTime(w.end+1)} — ${w.freeCount} people free (${pct}%, ${dur}h window)\n`;
+      ctx += `     Available: ${freeNames.join(', ')}\n`;
+    });
+  }
+
+  return ctx;
+}
+
+async function runAI(q) {
+  if (!q?.trim()) return;
+  document.getElementById('ai-custom-q').value = '';
+  const box = document.getElementById('ai-output');
+  box.textContent = 'Running availability algorithm and analyzing…'; box.classList.add('loading-pulse');
+  const prompt = `You are an expert scheduling assistant. You have been given pre-computed availability data from an algorithm that analyzed the team's schedule in 30-minute slots.\n\n${buildContext()}\n\nUser question: ${q}\n\nRespond clearly. Use bullet points where helpful. Be specific about times, days, and names. Reference the algorithm's ranked windows when making recommendations.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1200, messages:[{role:'user',content:prompt}] })
+    });
+    const d = await r.json();
+    box.classList.remove('loading-pulse');
+    box.textContent = d.content?.[0]?.text || 'No response received.';
+  } catch(e) {
+    box.classList.remove('loading-pulse');
+    box.textContent = 'Connection error. Please try again.';
+  }
+}
+
+// ── DRAG GRID ──
+const DRAG_START_HOUR = 6;
+const DRAG_END_HOUR = 24;
+const SLOTS_PER_HOUR = 2; // 30-min slots
+const TOTAL_SLOTS = (DRAG_END_HOUR - DRAG_START_HOUR) * SLOTS_PER_HOUR;
+
+let dragWeekStart = getMonday(new Date());
+let dragMember = null;
+// blockedSlots[memberName][dateKey] = Set of slot indices (0 = 6:00, 1 = 6:30, ...)
+let blockedSlots = {};
+
+let isDragging = false;
+let dragMode = 'block'; // 'block' or 'clear'
+let dragStartCell = null;
+
+function slotToTime(slot) {
+  const totalMins = (DRAG_START_HOUR * 60) + slot * (60 / SLOTS_PER_HOUR);
+  return minsToTime(totalMins);
+}
+
+function onDragMemberChange() {
+  dragMember = document.getElementById('drag-member').value || null;
+  renderDragGrid();
+  updateDragSummary();
+}
+
+function renderDragGrid() {
+  document.getElementById('drag-week-label').textContent = fmtWeek(dragWeekStart);
+  const grid = document.getElementById('drag-grid');
+  grid.innerHTML = '';
+
+  // Corner cell
+  const corner = document.createElement('div');
+  corner.className = 'dg-corner';
+  grid.appendChild(corner);
+
+  // Day headers
+  DAYS.forEach((day, i) => {
+    const dt = addDays(dragWeekStart, i);
+    const el = document.createElement('div');
+    el.className = 'dg-day-header';
+    el.innerHTML = `${day}<span>${dt.getDate()}</span>`;
+    grid.appendChild(el);
+  });
+
+  // Time rows
+  for (let s = 0; s < TOTAL_SLOTS; s++) {
+    const isHourTop = s % SLOTS_PER_HOUR === 0;
+    // Time label
+    const lbl = document.createElement('div');
+    lbl.className = 'dg-time-label';
+    lbl.textContent = isHourTop ? slotToTime(s) : '';
+    grid.appendChild(lbl);
+
+    // Day cells
+    DAYS.forEach((_, di) => {
+      const dt = addDays(dragWeekStart, di);
+      const dateKey = fmtDate(dt);
+      const cell = document.createElement('div');
+      cell.className = 'dg-cell' + (isHourTop ? ' hour-top' : '');
+      cell.dataset.day = di;
+      cell.dataset.slot = s;
+      cell.dataset.date = dateKey;
+
+      const memberBlocked = dragMember && blockedSlots[dragMember]?.[dateKey]?.has(s);
+      if (memberBlocked) cell.classList.add('blocked');
+
+      // Mouse events
+      cell.addEventListener('mousedown', e => {
+        e.preventDefault();
+        if (!dragMember) { toast('⚠️ Select your name first'); return; }
+        isDragging = true;
+        const isBlocked = blockedSlots[dragMember]?.[dateKey]?.has(s);
+        dragMode = e.button === 2 || isBlocked ? 'clear' : 'block';
+        dragStartCell = cell;
+        applyDragCell(cell, dateKey, s);
+      });
+      cell.addEventListener('mousemove', e => {
+        if (!isDragging || !dragMember) return;
+        applyDragCell(cell, dateKey, s);
+      });
+      cell.addEventListener('contextmenu', e => { e.preventDefault(); });
+
+      grid.appendChild(cell);
+    });
+  }
+
+  document.getElementById('drag-save-hint').textContent = '';
+}
+
+function applyDragCell(cell, dateKey, slot) {
+  if (!dragMember) return;
+  if (!blockedSlots[dragMember]) blockedSlots[dragMember] = {};
+  if (!blockedSlots[dragMember][dateKey]) blockedSlots[dragMember][dateKey] = new Set();
+
+  if (dragMode === 'block') {
+    blockedSlots[dragMember][dateKey].add(slot);
+    cell.classList.add('blocked');
+    cell.classList.remove('dragging-over');
+  } else {
+    blockedSlots[dragMember][dateKey].delete(slot);
+    cell.classList.remove('blocked');
+  }
+  updateDragSummary();
+}
+
+function stopDrag() {
+  if (isDragging) {
+    isDragging = false;
+    updateDragSummary();
+  }
+}
+
+function updateDragSummary() {
+  const el = document.getElementById('dg-summary');
+  if (!dragMember) { el.innerHTML = 'Select your name above to start blocking your unavailable times.'; return; }
+  const allBlocked = blockedSlots[dragMember] || {};
+  let totalBlocked = 0;
+  const dayBreakdown = [];
+  DAYS.forEach((day, i) => {
+    const dt = addDays(dragWeekStart, i);
+    const key = fmtDate(dt);
+    const count = allBlocked[key]?.size || 0;
+    totalBlocked += count;
+    if (count > 0) {
+      const hrs = (count / SLOTS_PER_HOUR).toFixed(1);
+      dayBreakdown.push(`<strong>${day}</strong>: ${hrs}h blocked`);
+    }
+  });
+  if (totalBlocked === 0) {
+    el.innerHTML = `<strong>${dragMember}</strong> — no time blocked this week. Drag on the grid to mark unavailable times.`;
+  } else {
+    const totalHrs = (totalBlocked / SLOTS_PER_HOUR).toFixed(1);
+    el.innerHTML = `<strong>${dragMember}</strong> — ${totalHrs}h blocked this week &nbsp;·&nbsp; ${dayBreakdown.join(' &nbsp;·&nbsp; ')}`;
+  }
+}
+
+function saveDragBlocks() {
+  if (!dragMember) { toast('⚠️ Select your name first'); return; }
+  // Convert blocked slots into "available" windows and store as schedule entries
+  if (!schedules[dragMember]) schedules[dragMember] = {};
+  DAYS.forEach((_, di) => {
+    const dt = addDays(dragWeekStart, di);
+    const key = fmtDate(dt);
+    const dayBlocked = blockedSlots[dragMember]?.[key] || new Set();
+    if (dayBlocked.size === 0) return;
+
+    // Find the largest contiguous FREE window to use as "working" hours
+    const freeSlots = [];
+    for (let s = 0; s < TOTAL_SLOTS; s++) {
+      if (!dayBlocked.has(s)) freeSlots.push(s);
+    }
+    if (freeSlots.length === 0) {
+      schedules[dragMember][key] = { status: 'off', start: '09:00', end: '17:00' };
+      return;
+    }
+    // Find longest contiguous run
+    let best = { start: freeSlots[0], end: freeSlots[0], len: 1 };
+    let cur = { start: freeSlots[0], end: freeSlots[0], len: 1 };
+    for (let i = 1; i < freeSlots.length; i++) {
+      if (freeSlots[i] === freeSlots[i-1] + 1) {
+        cur.end = freeSlots[i]; cur.len++;
+        if (cur.len > best.len) best = { ...cur };
+      } else {
+        cur = { start: freeSlots[i], end: freeSlots[i], len: 1 };
+      }
+    }
+    schedules[dragMember][key] = {
+      status: 'working',
+      start: slotToTime(best.start),
+      end: slotToTime(best.end + 1)
+    };
+  });
+  document.getElementById('drag-save-hint').textContent = '✓ Saved!';
+  toast(`✓ ${dragMember}'s availability saved`);
+  setTimeout(() => { document.getElementById('drag-save-hint').textContent = ''; }, 2500);
+}
+
+function clearDragWeek() {
+  if (!dragMember) return;
+  if (!blockedSlots[dragMember]) blockedSlots[dragMember] = {};
+  DAYS.forEach((_, di) => {
+    const dt = addDays(dragWeekStart, di);
+    blockedSlots[dragMember][fmtDate(dt)] = new Set();
+  });
+  renderDragGrid();
+  updateDragSummary();
+  toast('Cleared');
+}
+
+function quickFill(type) {
+  if (!dragMember) { toast('⚠️ Select your name first'); return; }
+  if (!blockedSlots[dragMember]) blockedSlots[dragMember] = {};
+  DAYS.forEach((_, di) => {
+    const dt = addDays(dragWeekStart, di);
+    const key = fmtDate(dt);
+    if (!blockedSlots[dragMember][key]) blockedSlots[dragMember][key] = new Set();
+    const isWeekend = di >= 5;
+    for (let s = 0; s < TOTAL_SLOTS; s++) {
+      const hour = DRAG_START_HOUR + Math.floor(s / SLOTS_PER_HOUR);
+      if (type === 'morning' && hour >= 6 && hour < 12) blockedSlots[dragMember][key].add(s);
+      if (type === 'afternoon' && hour >= 12 && hour < 18) blockedSlots[dragMember][key].add(s);
+      if (type === 'evening' && hour >= 18) blockedSlots[dragMember][key].add(s);
+      if (type === 'weekend' && isWeekend) blockedSlots[dragMember][key].add(s);
+      if (type === 'workday' && hour >= 9 && hour < 17 && !isWeekend) blockedSlots[dragMember][key].add(s);
+    }
+  });
+  renderDragGrid();
+  updateDragSummary();
+}
+
+function prevDragWeek() { dragWeekStart = addDays(dragWeekStart, -7); renderDragGrid(); updateDragSummary(); }
+function nextDragWeek() { dragWeekStart = addDays(dragWeekStart, 7); renderDragGrid(); updateDragSummary(); }
+
+// Global mouseup to stop drag
+document.addEventListener('mouseup', stopDrag);
+document.addEventListener('mouseleave', stopDrag);
+
+// ── INIT ──
+initMonthPicker();
+updateAll();
+
+// Demo data
+const demoData = [
+  { name:'Alex Chen', sched: [[0,'working','09:00','18:00'],[1,'working','09:00','18:00'],[2,'working','09:00','13:00'],[3,'working','09:00','18:00'],[4,'working','09:00','17:00']] },
+  { name:'Jordan Lee', sched: [[0,'working','10:00','19:00'],[2,'working','10:00','19:00'],[3,'working','10:00','19:00'],[4,'remote','10:00','16:00'],[5,'working','10:00','14:00']] },
+  { name:'Sam Rivera', sched: [[0,'remote','08:00','16:00'],[1,'working','08:00','16:00'],[2,'working','08:00','16:00'],[4,'working','08:00','16:00']] }
+];
+const today = getMonday(new Date());
+demoData.forEach(dm => {
+  const idx = members.length;
+  members.push({ name: dm.name, color: COLORS[idx % COLORS.length] });
+  schedules[dm.name] = {};
+  dm.sched.forEach(([di, status, start, end]) => {
+    schedules[dm.name][fmtDate(addDays(today, di))] = { status, start, end };
+  });
+});
+updateAll();
+
+// ── INVENTORY DATA ──
+const INVENTORY_RAW = [
+  { name:'Flowmeter', qty:1, box:'Pump Box' },
+  { name:'Assorted Springs', qty:null, box:'Pump Box' },
+  { name:'Pressure Gauges (BIG)', qty:2, box:'Pump Box' },
+  { name:'Pressure Gauges (SMALL)', qty:2, box:'Pump Box' },
+  { name:'1mm Adjustable Spray Nozzles', qty:null, box:'Pump Box' },
+  { name:'Clear Lid w/ O-ring', qty:1, box:'Pump Box' },
+  { name:'Plastic Hosing Clamps', qty:null, box:'Pump Box' },
+  { name:'Fuel/Air Attachment', qty:2, box:'Pump Box' },
+  { name:'Tube Cutter', qty:1, box:'Pump Box' },
+  { name:'Screwdriver (Phillips 3)', qty:1, box:'Adhesive & Tools' },
+  { name:'Black Adhesive Vinyl Roll', qty:2, box:'Pump Box' },
+  { name:'Pump Cover', qty:2, box:'Pump Box' },
+  { name:'L-Bracket', qty:1, box:'Pump Box' },
+  { name:'Unknown Screw Bag', qty:null, box:'Fasteners' },
+  { name:'Wireless CO2 Sensor', qty:3, box:'Pump Box' },
+  { name:'Duct Tape / Gorilla Tape', qty:9, box:'Adhesive & Tools' },
+  { name:'Electrical Tape', qty:1, box:'Adhesive & Tools' },
+  { name:'DC Tips & Polarity Converter', qty:1, box:'Cable Box' },
+  { name:'Foam Paint Brushes', qty:2, box:'Adhesive & Tools' },
+  { name:'Digital Pressure Gauge', qty:1, box:'Pump Box' },
+  { name:'Flex Glue Tube', qty:2, box:'Adhesive & Tools' },
+  { name:'Metal Pipe Brackets', qty:null, box:'Pump Box' },
+  { name:'Flexible Plastic Tubing (LONG)', qty:1, box:'Pump Box' },
+  { name:'Flexible Plastic Tubing (SHORT)', qty:3, box:'Pump Box' },
+  { name:'Vinyl Caulk', qty:1, box:'Adhesive & Tools' },
+  { name:'Coarse Bristle Brush', qty:1, box:'Adhesive & Tools' },
+  { name:'Holes Fasteners (small white box)', qty:1, box:'Fasteners' },
+  { name:'Screwdriver Flat Head', qty:1, box:'Pump Box' },
+  { name:'Outdoor Power Supply', qty:null, box:'Pump Box' },
+  { name:'EUROPLAST Air Distribution', qty:2, box:'Pump Box' },
+  { name:'Motor Oil', qty:1, box:'Beaker Box' },
+  { name:'Silver Washers', qty:5, box:'Pump Box' },
+  { name:'Inverter Generator', qty:1, box:'Box X' },
+  { name:'Vent Systems Degree Duct Coupler', qty:1, box:'Box X' },
+  { name:'Wrenches', qty:2, box:'Pump Box' },
+  { name:'Potassium Hydroxide Kolt Flakes', qty:3, box:'Beaker Box' },
+  { name:'Disposable Syringe', qty:1, box:'Adhesive & Tools' },
+  { name:'Wire Clippers', qty:4, box:'Adhesive & Tools' },
+  { name:'White PTFE Threadseal Tape', qty:1, box:'Adhesive & Tools' },
+  { name:'Plug and Connectors', qty:2, box:'Pump Box' },
+  { name:'Infinity Fan Controller', qty:null, box:'Box X' },
+  { name:'R-clip (Hitch) Pin Clip', qty:5, box:'Fasteners' },
+  { name:'Mr. Clean Surface Cleaner', qty:1, box:'Adhesive & Tools' },
+  { name:'Black Lid', qty:1, box:'Wires' },
+  { name:'Fertilizer Injector', qty:1, box:'Fasteners' },
+  { name:'Purple Air Sensors', qty:4, box:'Air Sensors' },
+  { name:'White Plastic Stand Holder', qty:1, box:'Box X' },
+  { name:'Duct Clamps', qty:3, box:'Adhesive & Tools' },
+  { name:'Belt with 2 Hooks', qty:1, box:'Fasteners' },
+  { name:'Block Seals Threads and Gaskets', qty:1, box:'Fasteners' },
+  { name:'3M KCL Storage Solution', qty:1, box:'Adhesive & Tools' },
+  { name:'Calibration Buffer Solution', qty:1, box:'Beaker Box' },
+  { name:'Silicon Bracelet', qty:1, box:'Adhesive & Tools' },
+  { name:'Black Plastic Wire (Mistcooling.com)', qty:1, box:'Wires' },
+  { name:'1.5 inch Screw Multimaterial #2 Phillips/Square', qty:130, box:'Fasteners' },
+  { name:'USB-B Black Cable with Power Supply', qty:1, box:'Cable Box' },
+  { name:'USB-B White Cable', qty:1, box:'Cable Box' },
+  { name:'4 pH Calibration Buffer Solution', qty:1, box:'Beaker Box' },
+  { name:'High Grade Potassium Hydroxide', qty:6, box:'Box B' },
+  { name:'Digital Projection Scale', qty:1, box:'Box A' },
+  { name:'Digital Kitchen Scale', qty:1, box:'Box A' },
+  { name:'9V Batteries', qty:4, box:'Electronics' },
+  { name:'Teflon Thread Tape', qty:1, box:'Adhesive & Tools' },
+  { name:'PCB with LED Display', qty:2, box:'Electronics' },
+  { name:'Resistors Pack', qty:1, box:'Electronics' },
+  { name:'Transistors Pack', qty:1, box:'Electronics' },
+  { name:'500 mL Erlenmeyer Flask', qty:2, box:'Beaker Box' },
+  { name:'1000 mL Cylindrical Flask', qty:2, box:'Beaker Box' },
+  { name:'Circular Saw', qty:1, box:'Adhesive & Tools' },
+  { name:'Black Circular Lid', qty:1, box:'Wires' },
+  { name:'Black Circular Lid with Wires', qty:3, box:'Wires' },
+  { name:'Black Cord with 144W Universal Power Adapter', qty:1, box:'Cable Box' },
+  { name:'Clear Plastic Tube Wire', qty:1, box:'Wires' },
+  { name:'Hollow Threaded Metal Pipe', qty:1, box:'Adhesive & Tools' },
+  { name:'Wrench', qty:1, box:'Adhesive & Tools' },
+  { name:'Zipties Pack', qty:1, box:'Adhesive & Tools' },
+  { name:'Black Duct', qty:4, box:'Adhesive & Tools' },
+  { name:'Fan Accessories', qty:6, box:'Cable Box' },
+  { name:'M3 Screws Pack', qty:1, box:'Fasteners' },
+  { name:'Brass Adapters', qty:2, box:'Fasteners' },
+  { name:'Mist Nozzles Pack', qty:1, box:'Fasteners' },
+  { name:'Plastic Clevis Pins Pack', qty:1, box:'Fasteners' },
+  { name:'Pipe Holders Pack', qty:1, box:'Fasteners' },
+  { name:'Screw Driver P2 x6', qty:1, box:'Adhesive & Tools' },
+  { name:'Staples Tape', qty:1, box:'Adhesive & Tools' },
+  { name:'White Gloves', qty:1, box:'Adhesive & Tools' },
+  { name:'Huskey Band with One Hook', qty:1, box:'Adhesive & Tools' },
+  { name:'Zen Accessory Kit', qty:2, box:'Adhesive & Tools' },
+  { name:'Purple Air Plastic Safetys', qty:1, box:'Wires' },
+  { name:'Black Strap with Hook and Fasten', qty:1, box:'Adhesive & Tools' },
+  { name:'Glob Tek Power Supply Wire', qty:1, box:'Adhesive & Tools' },
+  { name:'Rubber Wires', qty:1, box:'Wires' },
+  { name:'Plastic Silicon Tubes', qty:4, box:'Wires' },
+  { name:'White Cable Charger', qty:1, box:'Wires' },
+  { name:'Ball Couplers', qty:2, box:'Adhesive & Tools' },
+  { name:'Zipties Small Pack', qty:2, box:'Fasteners' },
+  { name:'Pump', qty:1, box:'Pump Box' },
+  { name:'Nylon Pipe', qty:1, box:'Adhesive & Tools' },
+  { name:'Mistcooling Platform', qty:1, box:'Pump Box' },
+  { name:'Metal Wrench Circle', qty:1, box:'Adhesive & Tools' },
+  { name:'Hydrobreeze Pine Cutter', qty:1, box:'Adhesive & Tools' },
+  { name:'Large/Small Duct Openers', qty:2, box:'Pump Box' },
+  { name:'Cutter Pit', qty:1, box:'Adhesive & Tools' },
+];
+
+const BOX_COLORS = {
+  'Pump Box':         { bg:'rgba(91,110,245,0.15)',  text:'#7b8fff' },
+  'Adhesive & Tools': { bg:'rgba(245,166,35,0.15)',  text:'#f5a623' },
+  'Cable Box':        { bg:'rgba(56,189,248,0.15)',   text:'#38bdf8' },
+  'Beaker Box':       { bg:'rgba(62,207,142,0.15)',   text:'#3ecf8e' },
+  'Fasteners':        { bg:'rgba(167,139,250,0.15)',  text:'#a78bfa' },
+  'Wires':            { bg:'rgba(245,96,96,0.15)',    text:'#f56060' },
+  'Box X':            { bg:'rgba(255,255,255,0.07)',  text:'#a0aac8' },
+  'Box A':            { bg:'rgba(255,220,130,0.15)',  text:'#e8b84b' },
+  'Box B':            { bg:'rgba(180,220,90,0.15)',   text:'#96c840' },
+  'Electronics':      { bg:'rgba(250,100,180,0.15)',  text:'#f564b4' },
+  'Air Sensors':      { bg:'rgba(100,230,230,0.15)',  text:'#40d4d4' },
+};
+
+let invFiltered = [...INVENTORY_RAW];
+let invActiveBox = 'All';
+let invSortKey = 'name';
+let invSortDir = 1;
+let invQuery = '';
+
+function invInit() {
+  renderInvStats();
+  renderBoxFilters();
+  applyInvFilters();
+}
+
+function renderInvStats() {
+  const boxes = [...new Set(INVENTORY_RAW.map(i => i.box))];
+  const totalQty = INVENTORY_RAW.reduce((s,i) => s + (i.qty || 0), 0);
+  document.getElementById('inv-stats').innerHTML = `
+    <div class="inv-stat"><strong>${INVENTORY_RAW.length}</strong>unique items</div>
+    <div class="inv-stat"><strong>${totalQty}+</strong>total units</div>
+    <div class="inv-stat"><strong>${boxes.length}</strong>storage boxes</div>
+  `;
+}
+
+function renderBoxFilters() {
+  const boxNames = [...new Set(INVENTORY_RAW.map(i => i.box))].sort();
+  const all = ['All', ...boxNames];
+  const container = document.getElementById('inv-box-filters');
+  container.innerHTML = all.map(b => {
+    const c = BOX_COLORS[b] || {};
+    const isActive = invActiveBox === b;
+    const style = isActive && b !== 'All' ? `background:${c.bg};border-color:${c.text};color:${c.text};` : '';
+    const esc = b.replace(/'/g, "\\'");
+    return `<button class="box-filter-btn${isActive ? ' active' : ''}" style="${style}" onclick="invFilterBox('${esc}')">${b}</button>`;
+  }).join('');
+}
+
+function invFilterBox(box) {
+  invActiveBox = box;
+  renderBoxFilters();
+  applyInvFilters();
+}
+
+function invSearch(q) {
+  invQuery = q.trim().toLowerCase();
+  document.getElementById('inv-ai-area').style.display = 'none';
+  applyInvFilters();
+}
+
+function applyInvFilters() {
+  let data = [...INVENTORY_RAW];
+  if (invActiveBox !== 'All') data = data.filter(i => i.box === invActiveBox);
+  if (invQuery) {
+    data = data.filter(i =>
+      i.name.toLowerCase().includes(invQuery) ||
+      i.box.toLowerCase().includes(invQuery)
+    );
+  }
+  data.sort((a, b) => {
+    let av = invSortKey === 'qty' ? (a.qty || 0) : (invSortKey === 'box' ? a.box : a.name);
+    let bv = invSortKey === 'qty' ? (b.qty || 0) : (invSortKey === 'box' ? b.box : b.name);
+    if (typeof av === 'string') return av.localeCompare(bv) * invSortDir;
+    return (av - bv) * invSortDir;
+  });
+  invFiltered = data;
+  const countEl = document.getElementById('inv-search-count');
+  countEl.textContent = (invQuery || invActiveBox !== 'All') ? `${data.length} result${data.length !== 1 ? 's' : ''}` : '';
+  renderInvTable(data, invQuery);
+}
+
+function invSort(key) {
+  if (invSortKey === key) invSortDir *= -1; else { invSortKey = key; invSortDir = 1; }
+  ['name','qty','box'].forEach(k => {
+    const el = document.getElementById(`sort-${k}-icon`);
+    if (el) el.textContent = k === key ? (invSortDir === 1 ? '↑' : '↓') : '↕';
+  });
+  applyInvFilters();
+}
+
+function renderInvTable(data, highlight) {
+  const tbody = document.getElementById('inv-tbody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="3"><div class="inv-empty">No exact matches found.<br>Try the <strong>AI Search</strong> button for fuzzy / approximate matching.</div></td></tr>`;
+    return;
+  }
+  const hl = (highlight || '').toLowerCase();
+  tbody.innerHTML = data.map(item => {
+    const c = BOX_COLORS[item.box] || { bg:'rgba(255,255,255,0.06)', text:'#888' };
+    const nameHl = hl && item.name.toLowerCase().includes(hl)
+      ? item.name.replace(new RegExp(`(${escRe(hl)})`, 'gi'), '<mark class="inv-match-highlight">$1</mark>')
+      : escHtml(item.name);
+    const boxHl = hl && item.box.toLowerCase().includes(hl)
+      ? item.box.replace(new RegExp(`(${escRe(hl)})`, 'gi'), '<mark class="inv-match-highlight">$1</mark>')
+      : escHtml(item.box);
+    const qtyHtml = item.qty != null
+      ? `<span class="qty-badge has-qty">${item.qty}</span>`
+      : `<span class="qty-badge">—</span>`;
+    return `<tr>
+      <td class="item-name">${nameHl}</td>
+      <td>${qtyHtml}</td>
+      <td><span class="box-badge" style="background:${c.bg};color:${c.text};">${boxHl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function invReset() {
+  document.getElementById('inv-search-input').value = '';
+  invQuery = '';
+  invActiveBox = 'All';
+  document.getElementById('inv-ai-area').style.display = 'none';
+  document.getElementById('inv-search-count').textContent = '';
+  renderBoxFilters();
+  applyInvFilters();
+}
+
+async function invAISearch(q) {
+  if (!q?.trim()) return;
+  const aiArea = document.getElementById('inv-ai-area');
+  const aiOut  = document.getElementById('inv-ai-output');
+  aiArea.style.display = 'block';
+  aiOut.textContent = 'Searching with AI…';
+  aiOut.classList.add('loading-pulse');
+
+  const itemList = INVENTORY_RAW.map((item, idx) =>
+    `${idx + 1}. ${item.name} | Qty: ${item.qty ?? '?'} | Box: ${item.box}`
+  ).join('\n');
+
+  const prompt = `You are an inventory assistant for a lab project called CarbonCLAIR. Here is the complete inventory:\n\n${itemList}\n\nThe user searched for: "${q}"\n\nInstructions:\n1. Find the closest matching items even if spelling or phrasing differs — use fuzzy/semantic matching.\n2. List up to 5 matches ranked by relevance.\n3. Format each match exactly like: ✓ [Item Name] — Qty: X — Location: [Box]\n4. After the list, add one sentence explaining your reasoning if useful.\n5. If no close match exists, say so clearly and suggest what they might have meant.\n\nBe concise and direct.`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 600, messages: [{ role: 'user', content: prompt }] })
+    });
+    const d = await r.json();
+    aiOut.classList.remove('loading-pulse');
+    const text = d.content?.[0]?.text || 'No results found.';
+    aiOut.textContent = text;
+
+    // Highlight matched rows in the table
+    const matchLines = [...text.matchAll(/✓\s(.+?)\s—/g)].map(m => m[1].trim().toLowerCase());
+    if (matchLines.length) {
+      invQuery = '';
+      invActiveBox = 'All';
+      renderBoxFilters();
+      renderInvTable(INVENTORY_RAW, '');
+      setTimeout(() => {
+        const rows = document.querySelectorAll('#inv-tbody tr');
+        let scrolled = false;
+        rows.forEach(row => {
+          const cell = row.querySelector('.item-name');
+          if (!cell) return;
+          const cellText = cell.textContent.toLowerCase();
+          const isMatch = matchLines.some(ml => {
+            const words = ml.split(' ').filter(w => w.length > 3);
+            return words.length > 0 && words.some(w => cellText.includes(w));
+          });
+          if (isMatch) {
+            row.classList.add('highlighted');
+            if (!scrolled) { row.scrollIntoView({ behavior:'smooth', block:'center' }); scrolled = true; }
+          }
+        });
+      }, 80);
+    }
+  } catch(e) {
+    aiOut.classList.remove('loading-pulse');
+    aiOut.textContent = 'Connection error. Please try again.';
+  }
+}
+
+function invExport() {
+  const rows = [['Item','Quantity','Box'], ...invFiltered.map(i => [i.name, i.qty ?? '', i.box])];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'carbonclair_inventory.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+</script>
+</body>
+</html>
